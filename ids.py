@@ -3,3 +3,9 @@
 import ipaddress
 import re
 from dataclasses import dataclass, field
+
+HEADER = re.compile(
+    r"^(?P<action>alert|log|pass|drop)\s+(?P<proto>tcp|udp|icmp|ip)\s+(?P<src>\S+)\s+(?P<sport>\S+)\s+"
+    r"(?P<dir>->|<>)\s+(?P<dst>\S+)\s+(?P<dport>\S+)\s*\((?P<options>.*)\)\s*$",
+    re.I,
+)
