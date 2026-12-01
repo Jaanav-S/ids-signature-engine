@@ -211,3 +211,14 @@ def dsize_matches(dsize, size):
     if b is not None:
         return a < size < b
     return {"<": size < a, ">": size > a, "": size == a}[op]
+
+
+def header_matches(rule, p):
+    if rule.proto != "ip" and rule.proto != p.proto.lower():
+        return False
+    forward = (address_matches(rule.src, p.src) and port_matches(rule.sport, p.sport)
+               and address_matches(rule.dst, p.dst) and port_matches(rule.dport, p.dport))
+    if forward or not rule.bidirectional:
+        return forward
+    return (address_matches(rule.src, p.dst) and port_matches(rule.sport, p.dport)
+            and address_matches(rule.dst, p.src) and port_matches(rule.dport, p.sport))
