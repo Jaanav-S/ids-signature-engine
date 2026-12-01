@@ -9,3 +9,17 @@ HEADER = re.compile(
     r"(?P<dir>->|<>)\s+(?P<dst>\S+)\s+(?P<dport>\S+)\s*\((?P<options>.*)\)\s*$",
     re.I,
 )
+
+
+class RuleError(ValueError):
+    pass
+
+
+@dataclass
+class Packet:
+    proto: str
+    src: str
+    sport: int
+    dst: str
+    dport: int
+    payload: bytes = b""
