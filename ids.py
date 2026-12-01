@@ -33,3 +33,22 @@ class Content:
     depth: int | None = None
     distance: int | None = None
     within: int | None = None
+
+
+@dataclass
+class Rule:
+    action: str
+    proto: str
+    src: object
+    sport: object
+    bidirectional: bool
+    dst: object
+    dport: object
+    msg: str = ""
+    sid: int = 0
+    rev: int = 1
+    classtype: str = ""
+    contents: list = field(default_factory=list)
+    pcres: list = field(default_factory=list)
+    dsize: tuple | None = None
+    text: str = ""
