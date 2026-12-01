@@ -119,3 +119,46 @@ def parse_ports(spec):
         else:
             ranges.append((int(item), int(item)))
     return negated, ranges
+
+
+def parse_rule(text, variables=None):
+    match = HEADER.match(text.strip())
+    if not match:
+        raise RuleError(f"cannot parse rule header: {text[:60]}")
+    variables = variables or {}
+    rule = Rule(match["action"].lower(), match["proto"].lower(),
+                parse_addresses(match["src"], variables), parse_ports(match["sport"]),
+                match["dir"] == "<>", parse_addresses(match["dst"], variables), parse_ports(match["dport"]), text=text)
+    for option in split_options(match["options"]):
+        key, _, value = option.partition(":")
+        key, value = key.strip().lower(), value.strip()
+        unquoted = value[1:-1] if value.startswith('"') and value.endswith('"') else value
+        if key == "msg":
+            rule.msg = unquoted
+        elif key == "sid":
+            rule.sid = int(value)
+        elif key == "rev":
+            rule.rev = int(value)
+        elif key == "classtype":
+            rule.classtype = value
+        elif key == "content":
+            rule.contents.append(Content(parse_content(unquoted)))
+        elif key in ("nocase", "offset", "depth", "distance", "within"):
+            if not rule.contents:
+                raise RuleError(f"{key} must follow a content option")
+            if key == "nocase":
+                rule.contents[-1].nocase = True
+            else:
+                setattr(rule.contents[-1], key, int(value))
+        elif key == "pcre":
+            m = re.match(r"^/(.*)/([ismx]*)$", unquoted, re.S)
+            if not m:
+                raise RuleError(f"bad pcre: {unquoted}")
+            flags = sum({"i": re.I, "s": re.S, "m": re.M, "x": re.X}[f] for f in m.group(2))
+            rule.pcres.append(re.compile(m.group(1).encode(), flags))
+        elif key == "dsize":
+            m = re.match(r"^([<>]?)(\d+)(?:<>(\d+))?$", value)
+            rule.dsize = (m.group(1), int(m.group(2)), int(m.group(3)) if m.group(3) else None)
+    if not rule.sid:
+        raise RuleError("rule has no sid")
+    return rule
