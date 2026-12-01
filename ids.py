@@ -171,3 +171,10 @@ def address_matches(spec, ip):
     addr = ipaddress.ip_address(ip)
     hit = any(addr in net for net in networks)
     return hit != negated
+
+
+def port_matches(spec, port):
+    if spec is None:
+        return True
+    negated, ranges = spec
+    return any(lo <= port <= hi for lo, hi in ranges) != negated
