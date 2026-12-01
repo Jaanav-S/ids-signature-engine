@@ -23,3 +23,13 @@ class Packet:
     dst: str
     dport: int
     payload: bytes = b""
+
+
+@dataclass
+class Content:
+    pattern: bytes
+    nocase: bool = False
+    offset: int | None = None
+    depth: int | None = None
+    distance: int | None = None
+    within: int | None = None
