@@ -103,3 +103,19 @@ def parse_addresses(spec, variables):
         return (True, []) if negated else None
     items = spec.strip("[]").split(",")
     return negated, [ipaddress.ip_network(item.strip(), strict=False) for item in items]
+
+
+def parse_ports(spec):
+    spec = spec.strip()
+    negated = spec.startswith("!")
+    spec = spec.lstrip("!")
+    if spec == "any":
+        return None
+    ranges = []
+    for item in spec.strip("[]").split(","):
+        if ":" in item:
+            lo, hi = item.split(":")
+            ranges.append((int(lo or 0), int(hi or 65535)))
+        else:
+            ranges.append((int(item), int(item)))
+    return negated, ranges
