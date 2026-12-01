@@ -63,3 +63,27 @@ def parse_content(value):
         else:
             out += part.replace('\\"', '"').replace("\\;", ";").replace("\\\\", "\\").encode()
     return bytes(out)
+
+
+def split_options(text):
+    """Split 'a:1; b:"x;y"; c;' on semicolons that aren't inside quotes."""
+    options, buf, quoted, escaped = [], "", False, False
+    for ch in text:
+        if escaped:
+            buf += ch
+            escaped = False
+        elif ch == "\\":
+            buf += ch
+            escaped = True
+        elif ch == '"':
+            quoted = not quoted
+            buf += ch
+        elif ch == ";" and not quoted:
+            if buf.strip():
+                options.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    if buf.strip():
+        options.append(buf.strip())
+    return options
