@@ -202,3 +202,12 @@ def find_contents(contents, payload):
         return False
 
     return search(0, 0)
+
+
+def dsize_matches(dsize, size):
+    if dsize is None:
+        return True
+    op, a, b = dsize
+    if b is not None:
+        return a < size < b
+    return {"<": size < a, ">": size > a, "": size == a}[op]
