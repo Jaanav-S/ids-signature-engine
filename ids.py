@@ -52,3 +52,14 @@ class Rule:
     pcres: list = field(default_factory=list)
     dsize: tuple | None = None
     text: str = ""
+
+
+def parse_content(value):
+    """Decode a content string, including |hex bytes| sections."""
+    out = bytearray()
+    for i, part in enumerate(re.split(r"\|", value)):
+        if i % 2:
+            out += bytes.fromhex(part.replace(" ", ""))
+        else:
+            out += part.replace('\\"', '"').replace("\\;", ";").replace("\\\\", "\\").encode()
+    return bytes(out)
