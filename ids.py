@@ -87,3 +87,19 @@ def split_options(text):
     if buf.strip():
         options.append(buf.strip())
     return options
+
+
+def parse_addresses(spec, variables):
+    """Return (negated, [networks]) or None for 'any'."""
+    spec = spec.strip()
+    negated = spec.startswith("!")
+    spec = spec.lstrip("!")
+    if spec.startswith("$"):
+        name = spec[1:]
+        if name not in variables:
+            raise RuleError(f"undefined variable ${name}")
+        return parse_addresses(("!" if negated else "") + variables[name], variables)
+    if spec == "any":
+        return (True, []) if negated else None
+    items = spec.strip("[]").split(",")
+    return negated, [ipaddress.ip_network(item.strip(), strict=False) for item in items]
