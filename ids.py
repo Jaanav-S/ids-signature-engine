@@ -178,3 +178,27 @@ def port_matches(spec, port):
         return True
     negated, ranges = spec
     return any(lo <= port <= hi for lo, hi in ranges) != negated
+
+
+def find_contents(contents, payload):
+    """Match contents in order, honouring offset/depth/distance/within."""
+    def search(i, prev_end):
+        if i == len(contents):
+            return True
+        c = contents[i]
+        hay = payload.lower() if c.nocase else payload
+        needle = c.pattern.lower() if c.nocase else c.pattern
+        if c.distance is not None or c.within is not None:
+            start = prev_end + (c.distance or 0)
+            end = prev_end + c.within + (c.distance or 0) if c.within is not None else len(hay)
+        else:
+            start = c.offset or 0
+            end = start + c.depth if c.depth is not None else len(hay)
+        pos = hay.find(needle, max(start, 0))
+        while pos != -1 and pos + len(needle) <= end:
+            if search(i + 1, pos + len(needle)):
+                return True
+            pos = hay.find(needle, pos + 1)
+        return False
+
+    return search(0, 0)
