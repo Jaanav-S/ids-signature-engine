@@ -162,3 +162,12 @@ def parse_rule(text, variables=None):
     if not rule.sid:
         raise RuleError("rule has no sid")
     return rule
+
+
+def address_matches(spec, ip):
+    if spec is None:
+        return True
+    negated, networks = spec
+    addr = ipaddress.ip_address(ip)
+    hit = any(addr in net for net in networks)
+    return hit != negated
