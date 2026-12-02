@@ -1,0 +1,13 @@
+import pytest
+
+from ids import Engine, Packet, RuleError, find_contents, parse_content, parse_rule, Content
+
+VARS = {"HOME_NET": "10.0.0.0/8", "EXTERNAL_NET": "!10.0.0.0/8"}
+RULES = r"""
+# demo rules
+alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:"Path traversal"; content:"../"; content:"/etc/passwd"; distance:0; sid:1001;)
+alert tcp any any -> $HOME_NET [80,8080] (msg:"SQLi union"; content:"union"; nocase; content:"select"; nocase; distance:1; within:20; sid:1002;)
+alert udp any any -> any 53 (msg:"Long DNS query"; dsize:>200; sid:1003;)
+alert tcp any any <> $HOME_NET 4444 (msg:"Suspicious port"; sid:1004;)
+alert tcp any any -> any any (msg:"HTTP basic auth over cleartext"; content:"Authorization|3a| Basic"; pcre:"/^GET|^POST/"; sid:1005;)
+"""
