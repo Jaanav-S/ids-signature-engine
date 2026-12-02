@@ -60,3 +60,9 @@ def test_bidirectional_rule():
 def test_pcre_with_content():
     assert 1005 in sids(engine, pkt(b"GET / HTTP/1.1\r\nAuthorization: Basic dXNlcjpwYXNz\r\n"))
     assert 1005 not in sids(engine, pkt(b"PUT / HTTP/1.1\r\nAuthorization: Basic x\r\n"))
+
+
+def test_offset_and_depth():
+    contents = [Content(b"MZ", offset=0, depth=2)]
+    assert find_contents(contents, b"MZ\x90\x00")
+    assert not find_contents(contents, b"xxMZ")
