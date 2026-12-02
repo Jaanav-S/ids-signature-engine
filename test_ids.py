@@ -18,3 +18,12 @@ def sids(engine, packet):
 
 
 engine = Engine.from_text(RULES, VARS)
+
+
+def pkt(payload, proto="tcp", src="203.0.113.5", sport=51000, dst="10.0.0.8", dport=80):
+    return Packet(proto, src, sport, dst, dport, payload)
+
+
+def test_parse_header_and_metadata():
+    rule = engine.rules[0]
+    assert rule.msg == "Path traversal" and rule.sid == 1001 and len(rule.contents) == 2
