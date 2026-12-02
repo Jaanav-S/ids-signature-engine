@@ -78,3 +78,12 @@ def test_pass_rule_suppresses_alerts():
                          'alert tcp any any -> any any (msg:"all"; sid:2;)')
     assert sids(e, pkt(b"", src="10.0.0.99")) == []
     assert sids(e, pkt(b"", src="10.0.0.98")) == [2]
+
+
+def test_rule_errors():
+    with pytest.raises(RuleError):
+        parse_rule("alert tcp any any -> any any (msg:\"no sid\";)")
+    with pytest.raises(RuleError):
+        parse_rule("alert tcp $NOPE any -> any any (sid:1;)")
+    with pytest.raises(RuleError):
+        parse_rule("not a rule")
