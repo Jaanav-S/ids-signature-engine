@@ -71,3 +71,10 @@ def test_offset_and_depth():
 def test_backtracking_finds_later_occurrence():
     contents = [Content(b"a"), Content(b"b", distance=0, within=1)]
     assert find_contents(contents, b"a..ab")
+
+
+def test_pass_rule_suppresses_alerts():
+    e = Engine.from_text('pass tcp 10.0.0.99 any -> any any (msg:"scanner"; sid:1;)\n'
+                         'alert tcp any any -> any any (msg:"all"; sid:2;)')
+    assert sids(e, pkt(b"", src="10.0.0.99")) == []
+    assert sids(e, pkt(b"", src="10.0.0.98")) == [2]
