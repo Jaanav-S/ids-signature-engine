@@ -27,3 +27,8 @@ def pkt(payload, proto="tcp", src="203.0.113.5", sport=51000, dst="10.0.0.8", dp
 def test_parse_header_and_metadata():
     rule = engine.rules[0]
     assert rule.msg == "Path traversal" and rule.sid == 1001 and len(rule.contents) == 2
+
+
+def test_hex_content():
+    assert parse_content("Authorization|3a| Basic") == b"Authorization: Basic"
+    assert parse_content("|0d 0a 0d 0a|") == b"\r\n\r\n"
