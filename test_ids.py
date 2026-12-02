@@ -37,3 +37,12 @@ def test_hex_content():
 def test_relative_contents():
     assert sids(engine, pkt(b"GET /a/../../etc/passwd HTTP/1.1")) == [1001]
     assert sids(engine, pkt(b"GET /etc/passwd/../ HTTP/1.1")) == []
+
+
+def test_negated_variable_source():
+    assert sids(engine, pkt(b"GET /../etc/passwd", src="10.1.1.1")) == []
+
+
+def test_nocase_and_within():
+    assert 1002 in sids(engine, pkt(b"id=1 UNION ALL SELECT pass", dport=8080))
+    assert 1002 not in sids(engine, pkt(b"union" + b"x" * 40 + b"select"))
