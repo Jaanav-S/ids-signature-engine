@@ -11,3 +11,10 @@ alert udp any any -> any 53 (msg:"Long DNS query"; dsize:>200; sid:1003;)
 alert tcp any any <> $HOME_NET 4444 (msg:"Suspicious port"; sid:1004;)
 alert tcp any any -> any any (msg:"HTTP basic auth over cleartext"; content:"Authorization|3a| Basic"; pcre:"/^GET|^POST/"; sid:1005;)
 """
+
+
+def sids(engine, packet):
+    return [r.sid for r in engine.match(packet)]
+
+
+engine = Engine.from_text(RULES, VARS)
