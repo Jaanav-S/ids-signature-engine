@@ -66,3 +66,8 @@ def test_offset_and_depth():
     contents = [Content(b"MZ", offset=0, depth=2)]
     assert find_contents(contents, b"MZ\x90\x00")
     assert not find_contents(contents, b"xxMZ")
+
+
+def test_backtracking_finds_later_occurrence():
+    contents = [Content(b"a"), Content(b"b", distance=0, within=1)]
+    assert find_contents(contents, b"a..ab")
