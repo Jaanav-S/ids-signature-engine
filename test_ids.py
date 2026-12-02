@@ -51,3 +51,12 @@ def test_nocase_and_within():
 def test_dsize_on_udp():
     assert sids(engine, pkt(b"a" * 300, proto="udp", dport=53)) == [1003]
     assert sids(engine, pkt(b"a" * 30, proto="udp", dport=53)) == []
+
+
+def test_bidirectional_rule():
+    assert 1004 in sids(engine, pkt(b"", src="10.0.0.8", sport=4444, dst="198.51.100.1", dport=50000))
+
+
+def test_pcre_with_content():
+    assert 1005 in sids(engine, pkt(b"GET / HTTP/1.1\r\nAuthorization: Basic dXNlcjpwYXNz\r\n"))
+    assert 1005 not in sids(engine, pkt(b"PUT / HTTP/1.1\r\nAuthorization: Basic x\r\n"))
