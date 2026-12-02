@@ -222,3 +222,28 @@ def header_matches(rule, p):
         return forward
     return (address_matches(rule.src, p.dst) and port_matches(rule.sport, p.dport)
             and address_matches(rule.dst, p.src) and port_matches(rule.dport, p.sport))
+
+
+class Engine:
+    def __init__(self, rules):
+        self.rules = rules
+
+    @classmethod
+    def from_text(cls, text, variables=None):
+        rules = []
+        for line in text.splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                rules.append(parse_rule(line, variables))
+        return cls(rules)
+
+    def match(self, packet):
+        alerts = []
+        for rule in self.rules:
+            if (header_matches(rule, packet) and dsize_matches(rule.dsize, len(packet.payload))
+                    and find_contents(rule.contents, packet.payload)
+                    and all(r.search(packet.payload) for r in rule.pcres)):
+                if rule.action == "pass":
+                    return []
+                alerts.append(rule)
+        return alerts
