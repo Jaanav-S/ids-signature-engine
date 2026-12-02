@@ -32,3 +32,8 @@ def test_parse_header_and_metadata():
 def test_hex_content():
     assert parse_content("Authorization|3a| Basic") == b"Authorization: Basic"
     assert parse_content("|0d 0a 0d 0a|") == b"\r\n\r\n"
+
+
+def test_relative_contents():
+    assert sids(engine, pkt(b"GET /a/../../etc/passwd HTTP/1.1")) == [1001]
+    assert sids(engine, pkt(b"GET /etc/passwd/../ HTTP/1.1")) == []
