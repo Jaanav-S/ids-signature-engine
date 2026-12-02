@@ -26,3 +26,12 @@ be `any`, `80`, `1024:`, `:1023`, `8000:8100` or a `[list]`.
 | `pcre:"/re/flags"` | Regular expression (`i`, `s`, `m` flags) |
 | `dsize` | Payload size, e.g. `dsize:>500` |
 | `msg`, `sid`, `rev`, `classtype` | Metadata |
+
+## Usage
+
+```python
+from ids import Engine, Packet
+
+engine = Engine.from_text(open("local.rules").read(), variables={"HOME_NET": "10.0.0.0/8"})
+alerts = engine.match(Packet("tcp", "203.0.113.5", 51515, "10.0.0.8", 80, b"GET /../../etc/passwd"))
+```
