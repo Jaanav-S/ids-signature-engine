@@ -46,3 +46,8 @@ def test_negated_variable_source():
 def test_nocase_and_within():
     assert 1002 in sids(engine, pkt(b"id=1 UNION ALL SELECT pass", dport=8080))
     assert 1002 not in sids(engine, pkt(b"union" + b"x" * 40 + b"select"))
+
+
+def test_dsize_on_udp():
+    assert sids(engine, pkt(b"a" * 300, proto="udp", dport=53)) == [1003]
+    assert sids(engine, pkt(b"a" * 30, proto="udp", dport=53)) == []
