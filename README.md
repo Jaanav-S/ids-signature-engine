@@ -41,3 +41,9 @@ alerts = engine.match(Packet("tcp", "203.0.113.5", 51515, "10.0.0.8", 80, b"GET 
 Contents are matched in order. Each one remembers where it ended, and
 `distance`/`within` are measured from there, which is how a rule says "B
 comes after A, within 20 bytes".
+
+## Tests
+
+```
+python -m pytest
+```
